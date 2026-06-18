@@ -1,0 +1,2598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ocean Currents Educational Game</title>
+<style>
+  :root {
+    --primary: #1a6b8a;
+    --secondary: #00c9a7;
+    --accent: #ff6b35;
+    --gold: #ffd700;
+    --bg: #0a1628;
+    --card: #1e3a5f;
+    --text: #e8f4f8;
+    --success: #00e676;
+    --error: #ff5252;
+    --warning: #ffab40;
+    --tree-panel: 280px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ===== REGISTRATION ===== */
+  #regScreen {
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0a1628 0%, #1a3a5c 50%, #0a2040 100%);
+    padding: 20px;
+  }
+
+  .reg-card {
+    background: linear-gradient(145deg, #1e3a5f, #0d2137);
+    border: 2px solid var(--secondary);
+    border-radius: 24px;
+    padding: 40px;
+    max-width: 500px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,201,167,0.2);
+    animation: fadeInUp 0.6s ease;
+  }
+
+  .reg-title {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--secondary), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .reg-subtitle {
+    text-align: center;
+    color: #7ecfef;
+    margin-bottom: 30px;
+    font-size: 0.95rem;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--secondary);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .form-group input {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: 2px solid #2a4a6f;
+    background: rgba(255,255,255,0.05);
+    color: var(--text);
+    font-size: 1rem;
+    transition: all 0.3s;
+    outline: none;
+  }
+
+  .form-group input:focus {
+    border-color: var(--secondary);
+    background: rgba(0,201,167,0.08);
+    box-shadow: 0 0 15px rgba(0,201,167,0.2);
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--secondary), var(--primary));
+    border: none;
+    border-radius: 14px;
+    color: white;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 10px;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,201,167,0.4);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* ===== GAME LAYOUT ===== */
+  #gameScreen {
+    flex-direction: row;
+    min-height: 100vh;
+  }
+
+  .tree-panel {
+    width: var(--tree-panel);
+    min-width: var(--tree-panel);
+    background: linear-gradient(180deg, #0d2137 0%, #1a3a5c 100%);
+    border-right: 2px solid rgba(0,201,167,0.3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 15px 10px;
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 100;
+  }
+
+  .main-content {
+    margin-left: var(--tree-panel);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* ===== HEADER BAR ===== */
+  .header-bar {
+    background: linear-gradient(90deg, #0d2137, #1a3a5c);
+    border-bottom: 2px solid rgba(0,201,167,0.3);
+    padding: 8px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-size: 0.78rem;
+  }
+
+  .header-item {
+    background: rgba(0,201,167,0.1);
+    border: 1px solid rgba(0,201,167,0.2);
+    border-radius: 8px;
+    padding: 4px 10px;
+    white-space: nowrap;
+  }
+
+  .header-item span { color: var(--secondary); font-weight: 700; }
+
+  .score-label {
+    font-size: 0.65rem;
+    color: #7ecfef;
+    width: 100%;
+    text-align: center;
+    margin-top: 2px;
+  }
+
+  /* ===== SECTION CONTENT ===== */
+  .section-wrap {
+    flex: 1;
+    padding: 20px;
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .section-title {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--secondary);
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.1);
+    border-radius: 20px;
+    height: 10px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--secondary), var(--gold));
+    border-radius: 20px;
+    transition: width 0.5s ease;
+  }
+
+  .question-counter {
+    text-align: center;
+    color: #7ecfef;
+    font-size: 0.9rem;
+    margin-bottom: 12px;
+  }
+
+  .question-card {
+    background: linear-gradient(145deg, #1e3a5f, #0d2137);
+    border: 2px solid rgba(0,201,167,0.3);
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 20px;
+    animation: slideIn 0.4s ease;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  }
+
+  .question-text {
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.6;
+    margin-bottom: 24px;
+    color: var(--text);
+  }
+
+  .options-grid {
+    display: grid;
+    gap: 12px;
+  }
+
+  .option-btn {
+    padding: 14px 20px;
+    border-radius: 12px;
+    border: 2px solid rgba(0,201,167,0.3);
+    background: rgba(255,255,255,0.04);
+    color: var(--text);
+    font-size: 1rem;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    line-height: 1.4;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--secondary);
+    background: rgba(0,201,167,0.12);
+    transform: translateX(4px);
+  }
+
+  .option-btn.correct {
+    border-color: var(--success);
+    background: rgba(0,230,118,0.15);
+    color: var(--success);
+  }
+
+  .option-btn.incorrect {
+    border-color: var(--error);
+    background: rgba(255,82,82,0.15);
+    color: var(--error);
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  .tf-btn {
+    padding: 20px 40px;
+    font-size: 1.3rem;
+    font-weight: 700;
+    border-radius: 14px;
+    border: 3px solid;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex: 1;
+  }
+
+  .tf-btn.true-btn {
+    border-color: var(--success);
+    background: rgba(0,230,118,0.1);
+    color: var(--success);
+  }
+
+  .tf-btn.false-btn {
+    border-color: var(--error);
+    background: rgba(255,82,82,0.1);
+    color: var(--error);
+  }
+
+  .tf-btn:hover:not(:disabled) { transform: scale(1.05); }
+  .tf-btn:disabled { opacity: 0.6; cursor: default; }
+
+  .tf-buttons { display: flex; gap: 16px; margin-bottom: 16px; }
+
+  .feedback-box {
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    animation: fadeInUp 0.3s ease;
+    display: none;
+  }
+
+  .feedback-box.correct {
+    background: rgba(0,230,118,0.2);
+    border: 2px solid var(--success);
+    color: var(--success);
+    display: block;
+  }
+
+  .feedback-box.incorrect {
+    background: rgba(255,82,82,0.2);
+    border: 2px solid var(--error);
+    color: var(--error);
+    display: block;
+  }
+
+  .btn-next {
+    padding: 12px 30px;
+    background: linear-gradient(135deg, var(--secondary), var(--primary));
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: none;
+    transition: all 0.2s;
+  }
+
+  .btn-next:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,201,167,0.3); }
+
+  /* ===== MATCHING ===== */
+  .matching-wrap {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .match-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .match-item {
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 2px solid rgba(0,201,167,0.4);
+    background: rgba(30,58,95,0.8);
+    cursor: pointer;
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    position: relative;
+    z-index: 2;
+  }
+
+  .match-item:hover:not(.matched):not(:disabled) {
+    border-color: var(--secondary);
+    background: rgba(0,201,167,0.15);
+    transform: scale(1.03);
+  }
+
+  .match-item.selected {
+    border-color: var(--gold);
+    background: rgba(255,215,0,0.15);
+    box-shadow: 0 0 15px rgba(255,215,0,0.3);
+  }
+
+  .match-item.matched {
+    border-color: var(--success);
+    background: rgba(0,230,118,0.15);
+    color: var(--success);
+    cursor: default;
+  }
+
+  .match-item.error {
+    border-color: var(--error);
+    background: rgba(255,82,82,0.15);
+    animation: shake 0.4s ease;
+  }
+
+  .matching-svg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .matching-container {
+    position: relative;
+    width: 100%;
+  }
+
+  .attempts-display {
+    text-align: center;
+    color: var(--warning);
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 10px 0;
+  }
+
+  /* ===== MEMORY GAME ===== */
+  .memory-info {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .memory-stat {
+    background: rgba(0,201,167,0.1);
+    border: 1px solid rgba(0,201,167,0.3);
+    border-radius: 10px;
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .memory-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  .mem-card {
+    aspect-ratio: 1;
+    border-radius: 12px;
+    cursor: pointer;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.5s;
+  }
+
+  .mem-card.flipped { transform: rotateY(180deg); }
+  .mem-card.matched { transform: rotateY(180deg); cursor: default; }
+
+  .mem-card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+    backface-visibility: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 6px;
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .mem-card-back {
+    background: linear-gradient(135deg, var(--primary), #0d2137);
+    border: 2px solid rgba(0,201,167,0.4);
+    font-size: 1.5rem;
+  }
+
+  .mem-card-front {
+    background: linear-gradient(135deg, #1e3a5f, #0a2040);
+    border: 2px solid var(--secondary);
+    transform: rotateY(180deg);
+    color: var(--text);
+  }
+
+  .mem-card.matched .mem-card-front {
+    border-color: var(--success);
+    background: linear-gradient(135deg, rgba(0,230,118,0.2), rgba(0,100,50,0.3));
+  }
+
+  .graded-notice {
+    background: linear-gradient(135deg, rgba(255,107,53,0.2), rgba(255,171,64,0.1));
+    border: 2px solid var(--accent);
+    border-radius: 14px;
+    padding: 12px 20px;
+    text-align: center;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 16px;
+    font-size: 0.95rem;
+  }
+
+  /* ===== TREE TRACKER ===== */
+  .tree-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--secondary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  .tree-canvas-wrap {
+    width: 240px;
+    height: 260px;
+    position: relative;
+    margin: 5px 0;
+  }
+
+  #treeCanvas {
+    width: 100%;
+    height: 100%;
+    border-radius: 16px;
+  }
+
+  .stage-name {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--gold);
+    text-align: center;
+    margin-top: 6px;
+    animation: fadeInUp 0.5s ease;
+  }
+
+  .tree-progress {
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  .tree-stage-dots {
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .stage-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.05);
+    transition: all 0.4s;
+  }
+
+  .stage-dot.active {
+    background: var(--success);
+    border-color: var(--success);
+    box-shadow: 0 0 8px var(--success);
+  }
+
+  /* ===== NOTES PANEL ===== */
+  #notesBtn {
+    position: fixed;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1000;
+    background: linear-gradient(135deg, var(--secondary), var(--primary));
+    border: none;
+    border-radius: 12px 0 0 12px;
+    color: white;
+    padding: 12px 8px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 700;
+    writing-mode: vertical-rl;
+    letter-spacing: 1px;
+    box-shadow: -4px 0 20px rgba(0,201,167,0.3);
+    transition: all 0.2s;
+  }
+
+  #notesBtn:hover { padding-right: 12px; }
+
+  #notesPanel {
+    position: fixed;
+    right: -420px;
+    top: 0;
+    height: 100vh;
+    width: 400px;
+    background: linear-gradient(180deg, #0d2137, #1a3a5c);
+    border-left: 2px solid var(--secondary);
+    z-index: 999;
+    transition: right 0.4s ease;
+    display: flex;
+    flex-direction: column;
+    box-shadow: -10px 0 40px rgba(0,0,0,0.5);
+  }
+
+  #notesPanel.open { right: 0; }
+
+  .notes-header {
+    padding: 16px 20px;
+    border-bottom: 2px solid rgba(0,201,167,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(0,201,167,0.08);
+  }
+
+  .notes-header h3 {
+    color: var(--secondary);
+    font-size: 1.1rem;
+  }
+
+  .notes-close {
+    background: none;
+    border: 2px solid rgba(0,201,167,0.4);
+    border-radius: 8px;
+    color: var(--secondary);
+    padding: 4px 10px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: all 0.2s;
+  }
+
+  .notes-close:hover { background: rgba(0,201,167,0.2); }
+
+  .notes-search {
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .notes-search input {
+    width: 100%;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(0,201,167,0.3);
+    background: rgba(255,255,255,0.05);
+    color: var(--text);
+    font-size: 0.9rem;
+    outline: none;
+  }
+
+  .notes-search input:focus { border-color: var(--secondary); }
+
+  .notes-reminder {
+    background: rgba(255,215,0,0.1);
+    border: 1px solid rgba(255,215,0,0.3);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin: 8px 16px;
+    font-size: 0.8rem;
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  .notes-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 20px;
+    font-size: 0.87rem;
+    line-height: 1.7;
+  }
+
+  .notes-body h4 {
+    color: var(--secondary);
+    font-size: 1rem;
+    margin: 16px 0 8px;
+    border-bottom: 1px solid rgba(0,201,167,0.2);
+    padding-bottom: 4px;
+  }
+
+  .notes-body ul { padding-left: 18px; }
+  .notes-body li { margin-bottom: 4px; }
+  .notes-body strong { color: var(--gold); }
+  .notes-body .highlight { background: rgba(255,215,0,0.25); border-radius: 3px; padding: 0 2px; }
+
+  /* ===== RESULTS & CERTIFICATE ===== */
+  #resultScreen {
+    align-items: center;
+    justify-content: flex-start;
+    padding: 20px;
+    background: linear-gradient(135deg, #0a1628, #1a3a5c);
+    min-height: 100vh;
+  }
+
+  .result-card {
+    background: linear-gradient(145deg, #1e3a5f, #0d2137);
+    border: 2px solid var(--gold);
+    border-radius: 24px;
+    padding: 40px;
+    max-width: 650px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(255,215,0,0.15);
+    animation: fadeInUp 0.6s ease;
+  }
+
+  .result-title {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--gold), var(--secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 24px;
+  }
+
+  .score-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .score-item {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(0,201,167,0.2);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .score-item .label {
+    font-size: 0.75rem;
+    color: #7ecfef;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .score-item .value {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--secondary);
+    margin-top: 4px;
+  }
+
+  .score-label-note {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--gold);
+    margin-bottom: 16px;
+    font-style: italic;
+  }
+
+  #certScreen {
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1a0a2e, #0a1628);
+    padding: 20px;
+  }
+
+  .certificate {
+    background: linear-gradient(145deg, #fff9e6, #fffde0);
+    border: 8px double var(--gold);
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 700px;
+    width: 100%;
+    color: #1a0a2e;
+    box-shadow: 0 0 60px rgba(255,215,0,0.4);
+    animation: certAppear 1s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cert-title {
+    text-align: center;
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: #8B4513;
+    margin-bottom: 8px;
+  }
+
+  .cert-subtitle {
+    text-align: center;
+    font-size: 0.95rem;
+    color: #8B4513;
+    margin-bottom: 24px;
+    font-style: italic;
+  }
+
+  .cert-name {
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: #1a0a2e;
+    font-style: italic;
+    border-bottom: 3px solid var(--gold);
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+  }
+
+  .cert-body {
+    text-align: center;
+    font-size: 1rem;
+    line-height: 1.8;
+    color: #2a1a3e;
+    margin-bottom: 24px;
+  }
+
+  .cert-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 30px;
+  }
+
+  .cert-detail-item {
+    text-align: center;
+    border: 1px solid rgba(139,69,19,0.3);
+    border-radius: 8px;
+    padding: 8px;
+  }
+
+  .cert-detail-item .clabel {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    color: #8B4513;
+    letter-spacing: 1px;
+  }
+
+  .cert-detail-item .cvalue {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1a0a2e;
+  }
+
+  .sig-area {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 2px solid rgba(139,69,19,0.3);
+  }
+
+  .sig-item { text-align: center; flex: 1; }
+
+  .sig-line {
+    border-top: 2px solid #8B4513;
+    margin: 20px 20px 6px;
+  }
+
+  .sig-label { font-size: 0.75rem; color: #8B4513; }
+
+  .cert-seal {
+    position: absolute;
+    bottom: 30px;
+    right: 30px;
+    width: 80px;
+    height: 80px;
+    border: 4px solid var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.55rem;
+    text-align: center;
+    color: #8B4513;
+    font-weight: 700;
+    background: rgba(255,215,0,0.15);
+  }
+
+  .cert-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+
+  .cert-btn {
+    padding: 12px 24px;
+    border-radius: 12px;
+    border: none;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .cert-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+
+  .cert-btn.print { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; }
+  .cert-btn.pdf { background: linear-gradient(135deg, var(--accent), #ff8c42); color: white; }
+
+  /* ===== START SCREEN ===== */
+  #startScreen {
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0a1628, #1a3a5c);
+    padding: 20px;
+  }
+
+  .start-card {
+    background: linear-gradient(145deg, #1e3a5f, #0d2137);
+    border: 2px solid var(--secondary);
+    border-radius: 24px;
+    padding: 40px;
+    max-width: 600px;
+    width: 100%;
+    text-align: center;
+    animation: fadeInUp 0.6s ease;
+  }
+
+  .start-title {
+    font-size: 2.2rem;
+    font-weight: 900;
+    background: linear-gradient(90deg, var(--secondary), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .start-subtitle {
+    color: #7ecfef;
+    margin-bottom: 24px;
+    font-size: 0.95rem;
+  }
+
+  .student-info-box {
+    background: rgba(0,201,167,0.08);
+    border: 1px solid rgba(0,201,167,0.2);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 24px;
+    text-align: left;
+    font-size: 0.9rem;
+    line-height: 1.8;
+  }
+
+  .fail-message {
+    background: rgba(255,82,82,0.15);
+    border: 2px solid var(--error);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 20px;
+    color: var(--error);
+    font-weight: 700;
+    display: none;
+  }
+
+  /* ===== CONFETTI ===== */
+  #confettiCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+    display: none;
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 10px rgba(0,201,167,0.3); }
+    50% { box-shadow: 0 0 30px rgba(0,201,167,0.7); }
+  }
+
+  @keyframes certAppear {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes glow {
+    0%,100% { filter: drop-shadow(0 0 5px rgba(0,230,118,0.5)); }
+    50% { filter: drop-shadow(0 0 20px rgba(0,230,118,1)); }
+  }
+
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  .floating { animation: float 3s ease-in-out infinite; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    :root { --tree-panel: 200px; }
+    .tree-canvas-wrap { width: 180px; height: 200px; }
+    .section-wrap { padding: 12px; }
+    .question-card { padding: 18px; }
+    .memory-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .header-bar { font-size: 0.68rem; }
+    .score-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 480px) {
+    :root { --tree-panel: 0px; }
+    .tree-panel { display: none; }
+    .main-content { margin-left: 0; }
+  }
+
+  /* ===== TIMER WARNING ===== */
+  .timer-warning { color: var(--error) !important; animation: pulse 1s infinite; }
+
+  /* Section complete overlay */
+  .section-complete {
+    text-align: center;
+    padding: 40px 20px;
+    animation: fadeInUp 0.5s ease;
+  }
+
+  .section-complete .big-icon {
+    font-size: 5rem;
+    margin-bottom: 20px;
+    animation: float 2s ease-in-out infinite;
+  }
+
+  .section-complete h2 {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--success);
+    margin-bottom: 12px;
+  }
+
+  .section-complete p {
+    color: #7ecfef;
+    margin-bottom: 24px;
+    font-size: 1.05rem;
+  }
+
+  .match-area {
+    display: flex;
+    gap: 0;
+    position: relative;
+    min-height: 300px;
+    align-items: flex-start;
+  }
+
+  .match-col-left, .match-col-right {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    padding: 10px;
+  }
+
+  svg.lines-svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- CONFETTI CANVAS -->
+<canvas id="confettiCanvas"></canvas>
+
+<!-- NOTES BUTTON & PANEL -->
+<button id="notesBtn" onclick="toggleNotes()" style="display:none">📖 Study Notes</button>
+<div id="notesPanel">
+  <div class="notes-header">
+    <h3>📚 Study Notes</h3>
+    <button class="notes-close" onclick="toggleNotes()">✕ Close</button>
+  </div>
+  <div class="notes-search">
+    <input type="text" id="notesSearch" placeholder="🔍 Search notes..." oninput="searchNotes()">
+  </div>
+  <div class="notes-reminder">💡 Use these notes to help you answer — but try to remember on your own first!</div>
+  <div class="notes-body" id="notesBody">
+    <h4>🌊 Density Currents (Deep/Vertical Movement)</h4>
+    <ul>
+      <li><strong>Cause:</strong> Density currents form because of differences in water density.</li>
+      <li><strong>Temperature:</strong> When seawater becomes <strong>colder</strong>, it becomes more <strong>dense</strong>.</li>
+      <li><strong>Salinity:</strong> When seawater becomes <strong>saltier</strong> (higher salinity), it becomes more <strong>dense</strong>.</li>
+      <li><strong>Sea ice formation:</strong> When sea ice forms, <strong>salt does not freeze</strong> into the ice; it is left behind in the liquid water, making the surrounding water <strong>saltier</strong>.</li>
+      <li><strong>What dense surface water does:</strong> When surface water becomes dense (often cold + salty), it <strong>sinks</strong> toward the seafloor, driving a density current.</li>
+      <li><strong>Most likely water to sink:</strong> Cold, salty water (highest density).</li>
+      <li><strong>Polar regions:</strong> If ocean water near the poles becomes colder and saltier, its density increases, so it sinks.</li>
+      <li>Cold, salty water can become denser than the water below it, causing it to <strong>sink</strong> and circulate deep ocean water.</li>
+    </ul>
+    <h4>💨 Surface Currents (Surface/Horizontal Movement)</h4>
+    <ul>
+      <li><strong>Definition:</strong> A surface current is a <strong>wind-driven</strong> current that carries ocean water <strong>horizontally</strong> across the ocean's surface.</li>
+      <li><strong>How wind creates surface currents:</strong> Wind transfers energy to the ocean by <strong>dragging on the surface water</strong> as it blows, moving the top layer of water.</li>
+    </ul>
+    <h4>⚖️ Key Comparison</h4>
+    <ul>
+      <li><strong>Density currents:</strong> Mainly move <strong>vertically</strong> (sinking/rising due to density differences).</li>
+      <li><strong>Surface currents:</strong> Mainly move <strong>horizontally</strong> (driven by wind).</li>
+    </ul>
+    <h4>🌡️ Climate Change Connection</h4>
+    <ul>
+      <li>If polar ice melts and adds fresh water: <strong>salinity decreases</strong>, making water less dense.</li>
+      <li>This can cause density currents to <strong>weaken</strong> because sinking is reduced.</li>
+    </ul>
+    <h4>🌬️ Conditions Affecting Currents</h4>
+    <ul>
+      <li><strong>Strong winds</strong> with little change in temperature/salinity: <strong>Surface currents</strong> are most likely to increase.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- REGISTRATION SCREEN -->
+<div id="regScreen" class="screen active">
+  <div class="reg-card">
+    <div style="text-align:center;font-size:3rem;margin-bottom:12px;">🌊</div>
+    <div class="reg-title">Ocean Currents Explorer</div>
+    <div class="reg-subtitle">An Interactive Educational Game about Surface & Density Currents</div>
+    <div class="form-group">
+      <label>👤 Full Name</label>
+      <input type="text" id="regName" placeholder="Enter your full name" oninput="checkReg()">
+    </div>
+    <div class="form-group">
+      <label>🏫 Teacher Name</label>
+      <input type="text" id="regTeacher" placeholder="Enter your teacher's name" oninput="checkReg()">
+    </div>
+    <div class="form-group">
+      <label>🏛️ School Name</label>
+      <input type="text" id="regSchool" placeholder="Enter your school name" oninput="checkReg()">
+    </div>
+    <button class="btn-primary" id="regBtn" disabled onclick="startRegistration()">🚀 Start Game</button>
+  </div>
+</div>
+
+<!-- START SCREEN -->
+<div id="startScreen" class="screen">
+  <div class="start-card">
+    <div style="font-size:3rem;margin-bottom:12px;">🌊</div>
+    <div class="start-title">Ocean Currents Explorer</div>
+    <div class="start-subtitle">Surface Currents vs. Density Currents</div>
+    <div class="student-info-box" id="startInfoBox"></div>
+    <div class="fail-message" id="failMessage"></div>
+    <div style="margin-bottom:20px;color:#7ecfef;font-size:0.9rem;line-height:1.7;">
+      <strong style="color:var(--secondary);">Game Sections:</strong><br>
+      📝 Section 1: 10 MCQs (need 7/10 to pass)<br>
+      ✅ Section 2: 5 True/False (need 3/5 to pass)<br>
+      🔗 Section 3: Matching Activity<br>
+      🧠 Section 4: Memory Matching Game<br>
+      🏆 Certificate upon completion!
+    </div>
+    <button class="btn-primary" onclick="startGame()">🎮 Begin Game</button>
+  </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="gameScreen" class="screen">
+  <!-- Tree Panel -->
+  <div class="tree-panel">
+    <div class="tree-title">🌱 Growth Tracker</div>
+    <div class="tree-canvas-wrap">
+      <canvas id="treeCanvas" width="240" height="260"></canvas>
+    </div>
+    <div class="stage-name" id="stageName">Seed</div>
+    <div class="tree-stage-dots" id="stageDots"></div>
+    <div style="margin-top:12px;font-size:0.75rem;color:#7ecfef;text-align:center;">
+      Stage <span id="stageNum">1</span> of 8
+    </div>
+    <div style="margin-top:16px;width:100%;font-size:0.75rem;color:#7ecfef;text-align:center;border-top:1px solid rgba(0,201,167,0.2);padding-top:12px;">
+      <div style="color:var(--secondary);font-weight:700;margin-bottom:4px;">Progress</div>
+      <div id="treeProgressText" style="font-size:0.8rem;color:var(--gold);">Keep going!</div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Header -->
+    <div class="header-bar" id="headerBar">
+      <div class="header-item">👤 <span id="hName">-</span></div>
+      <div class="header-item">🏫 <span id="hTeacher">-</span></div>
+      <div class="header-item">🏛️ <span id="hSchool">-</span></div>
+      <div class="header-item">📍 <span id="hSection">MCQ</span></div>
+      <div class="header-item">📊 Score: <span id="hScore">0%</span></div>
+      <div class="header-item">✅ <span id="hCompleted">0</span> completed</div>
+      <div class="header-item">📅 <span id="hDate">-</span></div>
+      <div class="header-item">🕐 <span id="hTime">-</span></div>
+      <div class="header-item">📖 Refs: <span id="hRefs">0</span></div>
+      <div class="score-label">Score based on MCQ + True/False + Matching + Memory Matching</div>
+    </div>
+
+    <!-- Section Content -->
+    <div class="section-wrap" id="sectionWrap"></div>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="resultScreen" class="screen">
+  <div class="result-card">
+    <div class="result-title">🏆 Final Results</div>
+    <div class="score-label-note">Score based on MCQ + True/False + Matching + Memory Matching</div>
+    <div class="score-grid" id="resultGrid"></div>
+    <button class="btn-primary" onclick="showCertificate()" style="margin-top:10px;">🎓 View Certificate</button>
+  </div>
+</div>
+
+<!-- CERTIFICATE SCREEN -->
+<div id="certScreen" class="screen">
+  <div class="certificate" id="certificate">
+    <div style="text-align:center;font-size:2.5rem;margin-bottom:8px;">🎓</div>
+    <div class="cert-title">Certificate of Successful Completion</div>
+    <div class="cert-subtitle">Ocean Currents Explorer — Educational Achievement</div>
+    <div style="text-align:center;font-size:1rem;margin-bottom:8px;color:#8B4513;">This certifies that</div>
+    <div class="cert-name" id="certName">-</div>
+    <div class="cert-body" id="certBody">-</div>
+    <div class="cert-details" id="certDetails"></div>
+    <div class="sig-area">
+      <div class="sig-item">
+        <div class="sig-line"></div>
+        <div class="sig-label">Teacher Signature</div>
+        <div style="font-size:0.8rem;font-weight:700;color:#2a1a3e;margin-top:4px;" id="certTeacher">-</div>
+      </div>
+      <div class="sig-item">
+        <div class="sig-line"></div>
+        <div class="sig-label">School</div>
+        <div style="font-size:0.8rem;font-weight:700;color:#2a1a3e;margin-top:4px;" id="certSchool">-</div>
+      </div>
+    </div>
+    <div class="cert-seal">🌊<br>OCEAN<br>CURRENTS<br>EXPLORER</div>
+  </div>
+  <div class="cert-buttons">
+    <button class="cert-btn print" onclick="printCert()">🖨️ Print Certificate</button>
+    <button class="cert-btn pdf" onclick="pdfCert()">📄 Save as PDF</button>
+    <button class="cert-btn" style="background:linear-gradient(135deg,var(--secondary),var(--primary));color:white;" onclick="showResult()">📊 Back to Results</button>
+  </div>
+</div>
+
+<script>
+// ===================== STATE =====================
+let state = {
+  studentName: '',
+  teacherName: '',
+  schoolName: '',
+  section: 'mcq',
+  mcqScore: 0,
+  tfScore: 0,
+  matchScore: 0,
+  memScore: 0,
+  mcqAnswered: 0,
+  tfAnswered: 0,
+  notesOpened: 0,
+  treeStage: 0,
+  failReason: '',
+  matchIncorrect: 0,
+  memMoves: 0,
+  memTime: 0,
+  memPairs: 0,
+  memStartTime: null,
+  memTimerInterval: null,
+  currentQ: 0,
+  currentAnswered: false,
+  mcqQuestions: [],
+  tfQuestions: [],
+  matchPairs: [],
+  memCards: [],
+  memFlipped: [],
+  memMatched: [],
+  memLocked: false,
+  selectedLeft: null,
+  selectedRight: null,
+  completionDate: '',
+  completionTime: '',
+  notesOpen: false
+};
+
+// ===================== QUESTIONS =====================
+const ALL_MCQ = [
+  {
+    q: "What primarily causes density currents in the ocean?",
+    opts: ["Differences in water density", "Wind blowing across the surface", "Tides from the moon", "Temperature of the air"],
+    ans: 0
+  },
+  {
+    q: "When seawater becomes colder, what happens to its density?",
+    opts: ["It becomes less dense", "It stays the same", "It becomes more dense", "It evaporates"],
+    ans: 2
+  },
+  {
+    q: "When seawater becomes saltier (higher salinity), what happens to its density?",
+    opts: ["It becomes less dense", "It becomes more dense", "It stays the same", "It rises to the surface"],
+    ans: 1
+  },
+  {
+    q: "When sea ice forms, what happens to the salt?",
+    opts: ["Salt freezes into the ice", "Salt evaporates into the air", "Salt is left behind in the liquid water, making it saltier", "Salt sinks to the seafloor"],
+    ans: 2
+  },
+  {
+    q: "What does dense surface water (cold + salty) do in the ocean?",
+    opts: ["It floats on the surface", "It evaporates", "It sinks toward the seafloor", "It moves horizontally"],
+    ans: 2
+  },
+  {
+    q: "Which type of water is most likely to sink and drive a density current?",
+    opts: ["Warm, fresh water", "Cold, fresh water", "Warm, salty water", "Cold, salty water"],
+    ans: 3
+  },
+  {
+    q: "How does wind create surface currents?",
+    opts: ["By heating the water", "By dragging on the surface water as it blows", "By increasing salinity", "By cooling the water"],
+    ans: 1
+  },
+  {
+    q: "How do surface currents mainly move?",
+    opts: ["Vertically (up and down)", "Horizontally (across the surface)", "In circles under the seafloor", "Diagonally downward"],
+    ans: 1
+  },
+  {
+    q: "What would happen to density currents if polar ice melts and adds fresh water to the ocean?",
+    opts: ["Density currents would strengthen", "Density currents would weaken because sinking is reduced", "Density currents would not be affected", "Surface currents would disappear"],
+    ans: 1
+  },
+  {
+    q: "If strong winds blow across the ocean with little change in temperature or salinity, what is most likely to happen?",
+    opts: ["Density currents increase", "Surface currents increase", "Both currents stop", "Salinity increases rapidly"],
+    ans: 1
+  },
+  {
+    q: "In polar regions, if ocean water becomes colder and saltier, what will happen?",
+    opts: ["Its density decreases and it rises", "Its density increases and it sinks", "It becomes a surface current", "Nothing changes"],
+    ans: 1
+  },
+  {
+    q: "What is a surface current?",
+    opts: ["A current driven by density differences", "A current driven by wind that moves water horizontally", "A current that moves vertically due to salinity", "A current caused by sea ice formation"],
+    ans: 1
+  }
+];
+
+const ALL_TF = [
+  { q: "Density currents are mainly driven by wind blowing across the ocean surface.", ans: false },
+  { q: "Cold, salty water is the most likely to sink and drive a density current.", ans: true },
+  { q: "When sea ice forms, salt freezes into the ice along with the water.", ans: false },
+  { q: "Surface currents mainly move water horizontally across the ocean's surface.", ans: true },
+  { q: "If polar ice melts and adds fresh water to the ocean, density currents can weaken.", ans: true },
+  { q: "When seawater gets colder, it becomes less dense.", ans: false },
+  { q: "Wind transfers energy to the ocean by dragging on the surface water.", ans: true },
+  { q: "Higher salinity means lower density in seawater.", ans: false }
+];
+
+const MATCH_PAIRS_ALL = [
+  { left: "Density currents", right: "Caused by differences in density" },
+  { left: "Surface currents", right: "Driven by wind" },
+  { left: "Cold, salty water", right: "Most likely to sink" },
+  { left: "Sea ice formation", right: "Salt left in liquid water" },
+  { left: "Dense water sinks", right: "Drives density current" },
+  { left: "Wind + surface water", right: "Creates surface current" },
+  { left: "Melting polar ice", right: "Weakens density currents" },
+  { left: "Density currents move", right: "Vertically (up and down)" }
+];
+
+const MEM_PAIRS = [
+  { a: "Density Current", b: "Density Difference" },
+  { a: "Surface Current", b: "Wind Driven" },
+  { a: "Cold+Salty Water", b: "Sinks to Seafloor" },
+  { a: "Sea Ice Forms", b: "Salt Left Behind" },
+  { a: "Polar Ice Melts", b: "Weaker Currents" },
+  { a: "Wind Drags Water", b: "Horizontal Flow" },
+  { a: "Higher Salinity", b: "More Dense" },
+  { a: "Lower Temperature", b: "Increases Density" }
+];
+
+// ===================== TREE =====================
+const TREE_STAGES = [
+  { name: "Seed", desc: "A tiny seed in soil" },
+  { name: "Sprout", desc: "First green shoot!" },
+  { name: "Seedling", desc: "Two leaves appear" },
+  { name: "Young Plant", desc: "Growing stronger" },
+  { name: "Small Sapling", desc: "Rising upward" },
+  { name: "Tall Sapling", desc: "Branches forming" },
+  { name: "Small Tree", desc: "Leafy crown grows" },
+  { name: "Full Fruit Tree", desc: "🎉 Complete!" }
+];
+
+function drawTree(stage) {
+  const canvas = document.getElementById('treeCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // Sky gradient
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, '#0a1628');
+  sky.addColorStop(1, '#1a3a5c');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+
+  // Ground
+  const ground = ctx.createLinearGradient(0, h-40, 0, h);
+  ground.addColorStop(0, '#3d2b1f');
+  ground.addColorStop(1, '#2a1a0f');
+  ctx.fillStyle = ground;
+  ctx.fillRect(0, h-40, w, 40);
+
+  // Ground grass line
+  ctx.strokeStyle = '#4CAF50';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(0, h-40);
+  ctx.lineTo(w, h-40);
+  ctx.stroke();
+
+  const cx = w/2;
+  const groundY = h-40;
+
+  if (stage === 0) {
+    // Seed
+    ctx.fillStyle = '#8B4513';
+    ctx.beginPath();
+    ctx.ellipse(cx, groundY - 10, 12, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Crack
+    ctx.strokeStyle = '#5D2E0C';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cx, groundY - 14);
+    ctx.lineTo(cx - 4, groundY - 8);
+    ctx.stroke();
+    // Glow
+    ctx.shadowColor = '#FFD700';
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = 'rgba(255,215,0,0.3)';
+    ctx.beginPath();
+    ctx.ellipse(cx, groundY - 10, 16, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+  } else if (stage === 1) {
+    // Sprout
+    drawTrunk(ctx, cx, groundY, 20, 5);
+    // One small leaf
+    ctx.fillStyle = '#66BB6A';
+    ctx.beginPath();
+    ctx.ellipse(cx + 10, groundY - 22, 10, 6, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+
+  } else if (stage === 2) {
+    // Seedling - two leaves
+    drawTrunk(ctx, cx, groundY, 40, 6);
+    ctx.fillStyle = '#66BB6A';
+    ctx.beginPath();
+    ctx.ellipse(cx + 14, groundY - 35, 14, 8, -0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#81C784';
+    ctx.beginPath();
+    ctx.ellipse(cx - 14, groundY - 30, 14, 8, 0.4, 0, Math.PI * 2);
+    ctx.fill();
+
+  } else if (stage === 3) {
+    // Young plant
+    drawTrunk(ctx, cx, groundY, 60, 8);
+    for (let i = 0; i < 4; i++) {
+      const angle = (i / 4) * Math.PI * 2 - Math.PI/2;
+      const lx = cx + Math.cos(angle) * 20;
+      const ly = groundY - 55 + Math.sin(angle) * 10;
+      ctx.fillStyle = ['#66BB6A','#81C784','#4CAF50','#388E3C'][i];
+      ctx.beginPath();
+      ctx.ellipse(lx, ly, 16, 9, angle + 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+  } else if (stage === 4) {
+    // Small sapling
+    drawTrunk(ctx, cx, groundY, 80, 10);
+    drawCrown(ctx, cx, groundY - 85, 35, '#388E3C', '#66BB6A', '#4CAF50');
+
+  } else if (stage === 5) {
+    // Tall sapling with branches
+    drawTrunk(ctx, cx, groundY, 110, 12);
+    // Branches
+    ctx.strokeStyle = '#5D4037';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(cx, groundY - 70);
+    ctx.lineTo(cx - 35, groundY - 90);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx, groundY - 90);
+    ctx.lineTo(cx + 35, groundY - 110);
+    ctx.stroke();
+    drawCrown(ctx, cx, groundY - 115, 45, '#2E7D32', '#4CAF50', '#66BB6A');
+
+  } else if (stage === 6) {
+    // Small tree
+    drawTrunk(ctx, cx, groundY, 130, 15);
+    ctx.strokeStyle = '#5D4037';
+    ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(cx, groundY-80); ctx.lineTo(cx-45, groundY-100); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, groundY-100); ctx.lineTo(cx+45, groundY-120); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, groundY-110); ctx.lineTo(cx-30, groundY-140); ctx.stroke();
+    drawCrown(ctx, cx - 45, groundY - 110, 28, '#1B5E20','#4CAF50','#66BB6A');
+    drawCrown(ctx, cx + 45, groundY - 130, 28, '#1B5E20','#4CAF50','#66BB6A');
+    drawCrown(ctx, cx, groundY - 145, 40, '#1B5E20','#388E3C','#4CAF50');
+
+  } else if (stage === 7) {
+    // Full tree with fruits
+    drawTrunk(ctx, cx, groundY, 150, 18);
+    // Branches
+    ctx.strokeStyle = '#4E342E';
+    ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.moveTo(cx, groundY-90); ctx.lineTo(cx-55, groundY-115); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, groundY-110); ctx.lineTo(cx+55, groundY-135); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, groundY-130); ctx.lineTo(cx-35, groundY-165); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, groundY-130); ctx.lineTo(cx+35, groundY-165); ctx.stroke();
+
+    // Crowns
+    const crowns = [
+      {x: cx-55, y: groundY-125, r: 32},
+      {x: cx+55, y: groundY-145, r: 32},
+      {x: cx-35, y: groundY-175, r: 30},
+      {x: cx+35, y: groundY-175, r: 30},
+      {x: cx, y: groundY-185, r: 40}
+    ];
+    crowns.forEach(c => {
+      ctx.shadowColor = '#00FF00';
+      ctx.shadowBlur = 15;
+      drawCrown(ctx, c.x, c.y, c.r, '#1B5E20', '#2E7D32', '#4CAF50');
+      ctx.shadowBlur = 0;
+    });
+
+    // Fruits (apples/oranges)
+    const fruits = [
+      {x: cx-50, y: groundY-120, c:'#FF5252'},
+      {x: cx+50, y: groundY-140, c:'#FF9800'},
+      {x: cx-25, y: groundY-170, c:'#FF5252'},
+      {x: cx+25, y: groundY-168, c:'#FF9800'},
+      {x: cx, y: groundY-165, c:'#FF5252'},
+      {x: cx-35, y: groundY-145, c:'#FF9800'},
+      {x: cx+35, y: groundY-150, c:'#FF5252'}
+    ];
+    fruits.forEach(f => {
+      ctx.fillStyle = f.c;
+      ctx.shadowColor = f.c;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      // Stem
+      ctx.strokeStyle = '#5D4037';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(f.x, f.y - 10);
+      ctx.lineTo(f.x, f.y - 15);
+      ctx.stroke();
+    });
+
+    // Celebration glow
+    ctx.shadowColor = '#FFD700';
+    ctx.shadowBlur = 30;
+    ctx.strokeStyle = 'rgba(255,215,0,0.3)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx, groundY - 130, 110, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+}
+
+function drawTrunk(ctx, cx, groundY, height, width) {
+  const trunkGrad = ctx.createLinearGradient(cx - width, 0, cx + width, 0);
+  trunkGrad.addColorStop(0, '#4E342E');
+  trunkGrad.addColorStop(0.5, '#6D4C41');
+  trunkGrad.addColorStop(1, '#4E342E');
+  ctx.fillStyle = trunkGrad;
+  ctx.beginPath();
+  ctx.moveTo(cx - width, groundY);
+  ctx.lineTo(cx - width/2, groundY - height);
+  ctx.lineTo(cx + width/2, groundY - height);
+  ctx.lineTo(cx + width, groundY);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawCrown(ctx, cx, cy, r, c1, c2, c3) {
+  const grad = ctx.createRadialGradient(cx, cy - r*0.3, r*0.1, cx, cy, r);
+  grad.addColorStop(0, c3);
+  grad.addColorStop(0.6, c2);
+  grad.addColorStop(1, c1);
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function updateTreeDisplay(stage) {
+  state.treeStage = stage;
+  drawTree(stage);
+  const sn = document.getElementById('stageName');
+  const sns = document.getElementById('stageNum');
+  const dots = document.getElementById('stageDots');
+  const pt = document.getElementById('treeProgressText');
+  if (sn) sn.textContent = TREE_STAGES[stage].name;
+  if (sns) sns.textContent = stage + 1;
+  if (dots) {
+    dots.innerHTML = '';
+    for (let i = 0; i < 8; i++) {
+      const d = document.createElement('div');
+      d.className = 'stage-dot' + (i <= stage ? ' active' : '');
+      dots.appendChild(d);
+    }
+  }
+  if (pt) {
+    if (stage < 7) pt.textContent = TREE_STAGES[stage].desc;
+    else pt.textContent = '🎉 Fully grown!';
+  }
+  if (stage === 7) {
+    setTimeout(() => { launchConfetti(); playAchievementSound(); }, 300);
+  }
+}
+
+// ===================== AUDIO =====================
+let audioCtx = null;
+function getAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playTone(freq, type, dur, vol = 0.3) {
+  try {
+    const ctx = getAudio();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.start();
+    osc.stop(ctx.currentTime + dur);
+  } catch(e){}
+}
+
+function playCorrect() {
+  playTone(523, 'sine', 0.15, 0.3);
+  setTimeout(() => playTone(659, 'sine', 0.15, 0.3), 120);
+  setTimeout(() => playTone(784, 'sine', 0.2, 0.3), 240);
+}
+
+function playIncorrect() {
+  playTone(300, 'sawtooth', 0.1, 0.2);
+  setTimeout(() => playTone(250, 'sawtooth', 0.2, 0.2), 120);
+}
+
+function playSectionComplete() {
+  const notes = [523, 659, 784, 1047];
+  notes.forEach((f, i) => setTimeout(() => playTone(f, 'sine', 0.3, 0.35), i * 150));
+}
+
+function playAchievementSound() {
+  const notes = [523, 659, 784, 880, 1047, 880, 784, 659, 523];
+  notes.forEach((f, i) => setTimeout(() => playTone(f, 'sine', 0.25, 0.4), i * 120));
+}
+
+function playCertSound() {
+  const notes = [261, 329, 392, 523, 659, 784, 1047];
+  notes.forEach((f, i) => setTimeout(() => playTone(f, 'sine', 0.3, 0.4), i * 150));
+}
+
+function playFlip() { playTone(440, 'sine', 0.1, 0.15); }
+function playMatch() {
+  playTone(660, 'sine', 0.15, 0.2);
+  setTimeout(() => playTone(880, 'sine', 0.15, 0.2), 120);
+}
+
+// ===================== CONFETTI =====================
+let confettiParticles = [];
+let confettiAnimId = null;
+
+function launchConfetti() {
+  const canvas = document.getElementById('confettiCanvas');
+  canvas.style.display = 'block';
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  confettiParticles = [];
+  for (let i = 0; i < 150; i++) {
+    confettiParticles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      r: Math.random() * 8 + 4,
+      d: Math.random() * 150 + 50,
+      color: `hsl(${Math.random() * 360},80%,60%)`,
+      tilt: Math.random() * 10 - 10,
+      tiltAngle: 0,
+      tiltSpeed: Math.random() * 0.1 + 0.05,
+      speed: Math.random() * 3 + 2
+    });
+  }
+
+  let angle = 0;
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    angle += 0.01;
+    confettiParticles.forEach(p => {
+      p.y += p.speed;
+      p.x += Math.sin(angle) * 1.5;
+      p.tiltAngle += p.tiltSpeed;
+      p.tilt = Math.sin(p.tiltAngle) * 15;
+      if (p.y > canvas.height) {
+        p.y = -10;
+        p.x = Math.random() * canvas.width;
+      }
+      ctx.beginPath();
+      ctx.fillStyle = p.color;
+      ctx.ellipse(p.x + p.tilt, p.y, p.r, p.r * 0.5, p.tiltAngle, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    confettiAnimId = requestAnimationFrame(animate);
+  }
+  if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+  animate();
+  setTimeout(() => {
+    cancelAnimationFrame(confettiAnimId);
+    canvas.style.display = 'none';
+  }, 5000);
+}
+
+// ===================== UTILITIES =====================
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function updateHeader() {
+  const now = new Date();
+  document.getElementById('hName').textContent = state.studentName || '-';
+  document.getElementById('hTeacher').textContent = state.teacherName || '-';
+  document.getElementById('hSchool').textContent = state.schoolName || '-';
+  document.getElementById('hSection').textContent = getSectionName();
+  document.getElementById('hScore').textContent = calcScore() + '%';
+  document.getElementById('hCompleted').textContent = getCompleted();
+  document.getElementById('hDate').textContent = now.toLocaleDateString();
+  document.getElementById('hTime').textContent = now.toLocaleTimeString();
+  document.getElementById('hRefs').textContent = state.notesOpened;
+}
+
+function getSectionName() {
+  const map = { mcq: 'MCQ (1/4)', tf: 'True/False (2/4)', matching: 'Matching (3/4)', memory: 'Memory Game (4/4)' };
+  return map[state.section] || 'MCQ';
+}
+
+function calcScore() {
+  const total = 10 + 5 + 8 + 8; // MCQ + TF + Matching + Memory
+  const earned = state.mcqScore + state.tfScore + state.matchScore + state.memScore;
+  return Math.round((earned / total) * 100);
+}
+
+function getCompleted() {
+  let c = 0;
+  if (state.section !== 'mcq') c += state.mcqAnswered;
+  else c += state.mcqAnswered;
+  return c;
+}
+
+// ===================== REGISTRATION =====================
+function checkReg() {
+  const n = document.getElementById('regName').value.trim();
+  const t = document.getElementById('regTeacher').value.trim();
+  const s = document.getElementById('regSchool').value.trim();
+  document.getElementById('regBtn').disabled = !(n && t && s);
+}
+
+function startRegistration() {
+  state.studentName = document.getElementById('regName').value.trim();
+  state.teacherName = document.getElementById('regTeacher').value.trim();
+  state.schoolName = document.getElementById('regSchool').value.trim();
+  localStorage.setItem('studentName', state.studentName);
+  localStorage.setItem('teacherName', state.teacherName);
+  localStorage.setItem('schoolName', state.schoolName);
+  showStartScreen(false);
+}
+
+function loadSavedData() {
+  state.studentName = localStorage.getItem('studentName') || '';
+  state.teacherName = localStorage.getItem('teacherName') || '';
+  state.schoolName = localStorage.getItem('schoolName') || '';
+}
+
+// ===================== START SCREEN =====================
+function showStartScreen(showFail) {
+  showScreen('startScreen');
+  document.getElementById('notesBtn').style.display = 'none';
+  const box = document.getElementById('startInfoBox');
+  box.innerHTML = `
+    <strong style="color:var(--secondary)">👤 Student:</strong> ${state.studentName}<br>
+    <strong style="color:var(--secondary)">🏫 Teacher:</strong> ${state.teacherName}<br>
+    <strong style="color:var(--secondary)">🏛️ School:</strong> ${state.schoolName}
+  `;
+  const fm = document.getElementById('failMessage');
+  if (showFail && state.failReason) {
+    fm.style.display = 'block';
+    fm.textContent = '⚠️ ' + state.failReason;
+  } else {
+    fm.style.display = 'none';
+  }
+}
+
+function startGame() {
+  // Reset progress but keep registration
+  resetProgress();
+  showScreen('gameScreen');
+  document.getElementById('notesBtn').style.display = 'block';
+  // Initialize tree
+  initStageDots();
+  updateTreeDisplay(0);
+  // Start MCQ
+  startMCQ();
+  // Start header updater
+  setInterval(updateHeader, 1000);
+  updateHeader();
+}
+
+function resetProgress() {
+  state.section = 'mcq';
+  state.mcqScore = 0;
+  state.tfScore = 0;
+  state.matchScore = 0;
+  state.memScore = 0;
+  state.mcqAnswered = 0;
+  state.tfAnswered = 0;
+  state.notesOpened = 0;
+  state.treeStage = 0;
+  state.matchIncorrect = 0;
+  state.memMoves = 0;
+  state.memTime = 0;
+  state.memPairs = 0;
+  state.memStartTime = null;
+  if (state.memTimerInterval) clearInterval(state.memTimerInterval);
+  state.memTimerInterval = null;
+  state.currentQ = 0;
+  state.currentAnswered = false;
+  state.selectedLeft = null;
+  state.selectedRight = null;
+  // Shuffle questions
+  state.mcqQuestions = shuffle(ALL_MCQ).slice(0, 10).map(q => {
+    const indices = [0,1,2,3];
+    const shuffledIdx = shuffle(indices);
+    const newOpts = shuffledIdx.map(i => q.opts[i]);
+    const newAns = shuffledIdx.indexOf(q.ans);
+    return { q: q.q, opts: newOpts, ans: newAns };
+  });
+  state.tfQuestions = shuffle(ALL_TF).slice(0, 5);
+  state.matchPairs = shuffle(MATCH_PAIRS_ALL);
+}
+
+function initStageDots() {
+  const dots = document.getElementById('stageDots');
+  if (!dots) return;
+  dots.innerHTML = '';
+  for (let i = 0; i < 8; i++) {
+    const d = document.createElement('div');
+    d.className = 'stage-dot' + (i === 0 ? ' active' : '');
+    dots.appendChild(d);
+  }
+}
+
+function failAndReturn(reason) {
+  state.failReason = reason;
+  if (state.memTimerInterval) clearInterval(state.memTimerInterval);
+  document.getElementById('notesBtn').style.display = 'none';
+  showStartScreen(true);
+}
+
+// ===================== NOTES PANEL =====================
+function toggleNotes() {
+  const panel = document.getElementById('notesPanel');
+  state.notesOpen = !state.notesOpen;
+  if (state.notesOpen) {
+    panel.classList.add('open');
+    state.notesOpened++;
+    updateHeader();
+  } else {
+    panel.classList.remove('open');
+  }
+}
+
+function searchNotes() {
+  const q = document.getElementById('notesSearch').value.toLowerCase();
+  const body = document.getElementById('notesBody');
+  const orig = body.innerHTML;
+  if (!q) {
+    body.innerHTML = body.innerHTML.replace(/<mark class="highlight">(.*?)<\/mark>/gi, '$1');
+    return;
+  }
+  // Simple highlight
+  const text = body.textContent;
+  // Re-render with highlights via regex on innerHTML
+  body.innerHTML = body.innerHTML.replace(/(<[^>]+>)|([^<]+)/g, (m, tag, txt) => {
+    if (tag) return tag;
+    if (!txt) return txt;
+    return txt.replace(new RegExp(`(${q})`, 'gi'), '<mark class="highlight">$1</mark>');
+  });
+}
+
+// ===================== MCQ =====================
+function startMCQ() {
+  state.section = 'mcq';
+  state.currentQ = 0;
+  state.mcqScore = 0;
+  state.mcqAnswered = 0;
+  renderMCQ();
+}
+
+function renderMCQ() {
+  if (state.currentQ >= 10) {
+    endMCQ();
+    return;
+  }
+  const q = state.mcqQuestions[state.currentQ];
+  const wrap = document.getElementById('sectionWrap');
+  const pct = (state.currentQ / 10) * 100;
+  wrap.innerHTML = `
+    <div class="section-title">📝 Section 1: Multiple Choice</div>
+    <div class="question-counter">Question ${state.currentQ + 1} of 10 | Score: ${state.mcqScore}/${state.currentQ}</div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+    <div class="question-card">
+      <div class="question-text">${q.q}</div>
+      <div class="options-grid" id="optGrid">
+        ${q.opts.map((o, i) => `<button class="option-btn" onclick="answerMCQ(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}
+      </div>
+      <div class="feedback-box" id="feedbackBox"></div>
+      <button class="btn-next" id="nextBtn" onclick="nextMCQ()">Next Question →</button>
+    </div>
+  `;
+  updateTreeProgress('mcq');
+  updateHeader();
+}
+
+function answerMCQ(idx) {
+  const q = state.mcqQuestions[state.currentQ];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+  const fb = document.getElementById('feedbackBox');
+  const nb = document.getElementById('nextBtn');
+
+  if (idx === q.ans) {
+    btns[idx].classList.add('correct');
+    fb.className = 'feedback-box correct';
+    fb.textContent = '✅ Correct! Well done!';
+    state.mcqScore++;
+    playCorrect();
+  } else {
+    btns[idx].classList.add('incorrect');
+    btns[q.ans].classList.add('correct');
+    fb.className = 'feedback-box incorrect';
+    fb.textContent = `❌ Incorrect. The correct answer is: ${q.opts[q.ans]}`;
+    playIncorrect();
+  }
+
+  state.mcqAnswered++;
+  nb.style.display = 'inline-block';
+  // Update tree
+  const treeStage = Math.min(Math.floor((state.mcqScore / 10) * 2.5), 2);
+  if (treeStage > state.treeStage) updateTreeDisplay(treeStage);
+  updateHeader();
+}
+
+function nextMCQ() {
+  state.currentQ++;
+  renderMCQ();
+}
+
+function endMCQ() {
+  const wrap = document.getElementById('sectionWrap');
+  const passed = state.mcqScore >= 7;
+  if (!passed) {
+    wrap.innerHTML = `
+      <div class="section-complete">
+        <div class="big-icon">❌</div>
+        <h2 style="color:var(--error)">MCQ Section Failed</h2>
+        <p>You scored ${state.mcqScore}/10. You need at least 7/10 to continue.</p>
+        <p style="color:var(--warning);margin-top:12px;">Returning to start screen...</p>
+      </div>
+    `;
+    playIncorrect();
+    setTimeout(() => failAndReturn(`MCQ Failed: You scored ${state.mcqScore}/10. Need 7/10 to continue.`), 2500);
+    return;
+  }
+  playSectionComplete();
+  if (state.treeStage < 2) updateTreeDisplay(2);
+  wrap.innerHTML = `
+    <div class="section-complete">
+      <div class="big-icon">🎉</div>
+      <h2>MCQ Complete!</h2>
+      <p>Score: ${state.mcqScore}/10 — Excellent!</p>
+      <p>Moving to True/False questions...</p>
+      <button class="btn-primary" style="max-width:300px;margin:20px auto;display:block;" onclick="startTF()">Continue to True/False →</button>
+    </div>
+  `;
+}
+
+// ===================== TRUE/FALSE =====================
+function startTF() {
+  state.section = 'tf';
+  state.currentQ = 0;
+  state.tfScore = 0;
+  state.tfAnswered = 0;
+  renderTF();
+}
+
+function renderTF() {
+  if (state.currentQ >= 5) {
+    endTF();
+    return;
+  }
+  const q = state.tfQuestions[state.currentQ];
+  const wrap = document.getElementById('sectionWrap');
+  const pct = (state.currentQ / 5) * 100;
+  wrap.innerHTML = `
+    <div class="section-title">✅ Section 2: True or False</div>
+    <div class="question-counter">Question ${state.currentQ + 1} of 5 | Score: ${state.tfScore}/${state.currentQ}</div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+    <div class="question-card">
+      <div class="question-text">${q.q}</div>
+      <div class="tf-buttons">
+        <button class="tf-btn true-btn" onclick="answerTF(true)">✅ TRUE</button>
+        <button class="tf-btn false-btn" onclick="answerTF(false)">❌ FALSE</button>
+      </div>
+      <div class="feedback-box" id="feedbackBox"></div>
+      <button class="btn-next" id="nextBtn" onclick="nextTF()">Next Question →</button>
+    </div>
+  `;
+  updateTreeProgress('tf');
+  updateHeader();
+}
+
+function answerTF(val) {
+  const q = state.tfQuestions[state.currentQ];
+  document.querySelectorAll('.tf-btn').forEach(b => b.disabled = true);
+  const fb = document.getElementById('feedbackBox');
+  const nb = document.getElementById('nextBtn');
+
+  if (val === q.ans) {
+    fb.className = 'feedback-box correct';
+    fb.textContent = `✅ Correct! The answer is ${q.ans ? 'TRUE' : 'FALSE'}.`;
+    state.tfScore++;
+    playCorrect();
+  } else {
+    fb.className = 'feedback-box incorrect';
+    fb.textContent = `❌ Incorrect. The correct answer is ${q.ans ? 'TRUE' : 'FALSE'}.`;
+    playIncorrect();
+  }
+
+  state.tfAnswered++;
+  nb.style.display = 'inline-block';
+  const treeStage = Math.min(3 + Math.floor((state.tfScore / 5) * 1.5), 4);
+  if (treeStage > state.treeStage) updateTreeDisplay(treeStage);
+  updateHeader();
+}
+
+function nextTF() {
+  state.currentQ++;
+  renderTF();
+}
+
+function endTF() {
+  const wrap = document.getElementById('sectionWrap');
+  const passed = state.tfScore >= 3;
+  if (!passed) {
+    wrap.innerHTML = `
+      <div class="section-complete">
+        <div class="big-icon">❌</div>
+        <h2 style="color:var(--error)">True/False Section Failed</h2>
+        <p>You scored ${state.tfScore}/5. You need at least 3/5 to continue.</p>
+        <p style="color:var(--warning);margin-top:12px;">Returning to start screen...</p>
+      </div>
+    `;
+    playIncorrect();
+    setTimeout(() => failAndReturn(`True/False Failed: You scored ${state.tfScore}/5. Need 3/5 to continue.`), 2500);
+    return;
+  }
+  playSectionComplete();
+  if (state.treeStage < 4) updateTreeDisplay(4);
+  wrap.innerHTML = `
+    <div class="section-complete">
+      <div class="big-icon">🎉</div>
+      <h2>True/False Complete!</h2>
+      <p>Score: ${state.tfScore}/5 — Great job!</p>
+      <p>Moving to Matching activity...</p>
+      <button class="btn-primary" style="max-width:300px;margin:20px auto;display:block;" onclick="startMatching()">Continue to Matching →</button>
+    </div>
+  `;
+}
+
+// ===================== MATCHING =====================
+function startMatching() {
+  state.section = 'matching';
+  state.matchIncorrect = 0;
+  state.matchScore = 0;
+  state.selectedLeft = null;
+  state.selectedRight = null;
+  state.matchPairs = shuffle(MATCH_PAIRS_ALL);
+  renderMatching();
+}
+
+let matchedPairs = [];
+let leftItems = [];
+let rightItems = [];
+let svgLines = [];
+
+function renderMatching() {
+  matchedPairs = [];
+  leftItems = [];
+  rightItems = [];
+  svgLines = [];
+
+  const pairs = state.matchPairs;
+  const shuffledRight = shuffle(pairs.map(p => p.right));
+  leftItems = pairs.map(p => p.left);
+  rightItems = shuffledRight;
+
+  const wrap = document.getElementById('sectionWrap');
+  wrap.innerHTML = `
+    <div class="section-title">🔗 Section 3: Matching</div>
+    <div class="attempts-display" id="attemptsDisp">Incorrect Attempts: ${state.matchIncorrect}/8</div>
+    <p style="text-align:center;color:#7ecfef;font-size:0.9rem;margin-bottom:16px;">Click a term on the left, then its match on the right.</p>
+    <div class="matching-container" id="matchContainer">
+      <svg class="lines-svg" id="linesSVG"></svg>
+      <div class="match-area" id="matchArea">
+        <div class="match-col-left" id="leftCol"></div>
+        <div class="match-col-right" id="rightCol"></div>
+      </div>
+    </div>
+    <div id="matchFeedback" style="text-align:center;margin-top:16px;font-weight:700;font-size:1rem;"></div>
+    <div style="text-align:center;margin-top:16px;">
+      <button class="btn-next" id="matchNextBtn" style="display:none;" onclick="endMatching()">Continue to Memory Game →</button>
+    </div>
+  `;
+
+  const leftCol = document.getElementById('leftCol');
+  const rightCol = document.getElementById('rightCol');
+
+  leftItems.forEach((item, i) => {
+    const el = document.createElement('div');
+    el.className = 'match-item';
+    el.id = `left_${i}`;
+    el.textContent = item;
+    el.onclick = () => selectLeft(i);
+    leftCol.appendChild(el);
+  });
+
+  rightItems.forEach((item, i) => {
+    const el = document.createElement('div');
+    el.className = 'match-item';
+    el.id = `right_${i}`;
+    el.textContent = item;
+    el.onclick = () => selectRight(i);
+    rightCol.appendChild(el);
+  });
+
+  updateTreeProgress('matching');
+  updateHeader();
+}
+
+function selectLeft(idx) {
+  if (document.getElementById(`left_${idx}`).classList.contains('matched')) return;
+  document.querySelectorAll('.match-item').forEach(el => {
+    if (el.id.startsWith('left_')) el.classList.remove('selected');
+  });
+  state.selectedLeft = idx;
+  document.getElementById(`left_${idx}`).classList.add('selected');
+}
+
+function selectRight(idx) {
+  if (document.getElementById(`right_${idx}`).classList.contains('matched')) return;
+  if (state.selectedLeft === null) return;
+
+  const leftIdx = state.selectedLeft;
+  const leftText = leftItems[leftIdx];
+  const rightText = rightItems[idx];
+
+  // Find correct match
+  const correctPair = state.matchPairs.find(p => p.left === leftText);
+  const isCorrect = correctPair && correctPair.right === rightText;
+
+  const fb = document.getElementById('matchFeedback');
+
+  if (isCorrect) {
+    document.getElementById(`left_${leftIdx}`).classList.remove('selected');
+    document.getElementById(`left_${leftIdx}`).classList.add('matched');
+    document.getElementById(`right_${idx}`).classList.add('matched');
+    matchedPairs.push({ leftIdx, rightIdx: idx });
+    state.matchScore++;
+    drawLine(leftIdx, idx, true);
+    fb.style.color = 'var(--success)';
+    fb.textContent = '✅ Correct match!';
+    playMatch();
+
+    const treeAdv = Math.min(5 + Math.floor((matchedPairs.length / 8) * 1.5), 6);
+    if (treeAdv > state.treeStage) updateTreeDisplay(treeAdv);
+
+    if (matchedPairs.length === state.matchPairs.length) {
+      setTimeout(endMatching, 800);
+    }
+  } else {
+    state.matchIncorrect++;
+    document.getElementById(`left_${leftIdx}`).classList.add('error');
+    document.getElementById(`right_${idx}`).classList.add('error');
+    fb.style.color = 'var(--error)';
+    fb.textContent = `❌ Incorrect match. Attempts: ${state.matchIncorrect}/8`;
+    playIncorrect();
+    document.getElementById('attemptsDisp').textContent = `Incorrect Attempts: ${state.matchIncorrect}/8`;
+    setTimeout(() => {
+      document.getElementById(`left_${leftIdx}`) && document.getElementById(`left_${leftIdx}`).classList.remove('error', 'selected');
+      document.getElementById(`right_${idx}`) && document.getElementById(`right_${idx}`).classList.remove('error');
+    }, 800);
+
+    if (state.matchIncorrect >= 8) {
+      fb.textContent = '⛔ Too many incorrect attempts!';
+      setTimeout(() => failAndReturn('Matching Failed: You made 8 incorrect attempts.'), 1500);
+      return;
+    }
+  }
+
+  state.selectedLeft = null;
+  updateHeader();
+}
+
+function drawLine(leftIdx, rightIdx, correct) {
+  const svg = document.getElementById('linesSVG');
+  const leftEl = document.getElementById(`left_${leftIdx}`);
+  const rightEl = document.getElementById(`right_${rightIdx}`);
+  const container = document.getElementById('matchArea');
+  if (!svg || !leftEl || !rightEl) return;
+
+  const cRect = container.getBoundingClientRect();
+  const lRect = leftEl.getBoundingClientRect();
+  const rRect = rightEl.getBoundingClientRect();
+
+  const x1 = lRect.right - cRect.left;
+  const y1 = lRect.top - cRect.top + lRect.height / 2;
+  const x2 = rRect.left - cRect.left;
+  const y2 = rRect.top - cRect.top + rRect.height / 2;
+
+  const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  line.setAttribute('x1', x1);
+  line.setAttribute('y1', y1);
+  line.setAttribute('x2', x2);
+  line.setAttribute('y2', y2);
+  line.setAttribute('stroke', correct ? '#00e676' : '#ff5252');
+  line.setAttribute('stroke-width', '3');
+  line.setAttribute('stroke-dasharray', '5,3');
+  svg.setAttribute('viewBox', `0 0 ${container.offsetWidth} ${container.offsetHeight}`);
+  svg.appendChild(line);
+}
+
+function endMatching() {
+  playSectionComplete();
+  if (state.treeStage < 6) updateTreeDisplay(6);
+  const wrap = document.getElementById('sectionWrap');
+  wrap.innerHTML = `
+    <div class="section-complete">
+      <div class="big-icon">🔗</div>
+      <h2>Matching Complete!</h2>
+      <p>Score: ${state.matchScore}/8 pairs matched!</p>
+      <p>Moving to Memory Matching Game...</p>
+      <button class="btn-primary" style="max-width:300px;margin:20px auto;display:block;" onclick="startMemory()">Continue to Memory Game →</button>
+    </div>
+  `;
+}
+
+// ===================== MEMORY GAME =====================
+function startMemory() {
+  state.section = 'memory';
+  state.memMoves = 0;
+  state.memPairs = 0;
+  state.memScore = 0;
+  state.memFlipped = [];
+  state.memMatched = [];
+  state.memLocked = false;
+  state.memStartTime = Date.now();
+
+  // Build 16 cards from 8 pairs
+  const cards = [];
+  MEM_PAIRS.forEach((p, i) => {
+    cards.push({ id: i * 2, pairId: i, text: p.a, type: 'a' });
+    cards.push({ id: i * 2 + 1, pairId: i, text: p.b, type: 'b' });
+  });
+  state.memCards = shuffle(cards);
+
+  if (state.memTimerInterval) clearInterval(state.memTimerInterval);
+  state.memTimerInterval = setInterval(updateMemTimer, 1000);
+
+  renderMemory();
+}
+
+function renderMemory() {
+  const wrap = document.getElementById('sectionWrap');
+  wrap.innerHTML = `
+    <div class="section-title">🧠 Section 4: Memory Matching Game</div>
+    <div class="graded-notice">📊 This activity is graded and required to receive your certificate!</div>
+    <div class="memory-info">
+      <div class="memory-stat">🔄 Moves: <span id="memMoves">0</span>/40</div>
+      <div class="memory-stat">⏱️ Time: <span id="memTimer">3:00</span></div>
+      <div class="memory-stat">✅ Pairs: <span id="memPairsDisp">0</span>/8</div>
+    </div>
+    <div class="memory-grid" id="memGrid"></div>
+    <div id="memFeedback" style="text-align:center;margin-top:16px;font-size:1rem;font-weight:700;"></div>
+  `;
+
+  const grid = document.getElementById('memGrid');
+  state.memCards.forEach((card, i) => {
+    const el = document.createElement('div');
+    el.className = 'mem-card';
+    el.id = `memCard_${i}`;
+    el.innerHTML = `
+      <div class="mem-card-face mem-card-back">🌊</div>
+      <div class="mem-card-face mem-card-front">${card.text}</div>
+    `;
+    el.onclick = () => flipCard(i);
+    grid.appendChild(el);
+  });
+
+  updateTreeProgress('memory');
+  updateHeader();
+}
+
+function updateMemTimer() {
+  if (!state.memStartTime) return;
+  const elapsed = Math.floor((Date.now() - state.memStartTime) / 1000);
+  const remaining = 180 - elapsed;
+  const timerEl = document.getElementById('memTimer');
+  if (!timerEl) { clearInterval(state.memTimerInterval); return; }
+
+  if (remaining <= 0) {
+    clearInterval(state.memTimerInterval);
+    timerEl.textContent = '0:00';
+    timerEl.classList.add('timer-warning');
+    failAndReturn('Memory Game Failed: Time exceeded 3 minutes.');
+    return;
+  }
+
+  const m = Math.floor(remaining / 60);
+  const s = remaining % 60;
+  timerEl.textContent = `${m}:${s.toString().padStart(2, '0')}`;
+  if (remaining <= 30) timerEl.classList.add('timer-warning');
+  state.memTime = elapsed;
+}
+
+function flipCard(idx) {
+  if (state.memLocked) return;
+  if (state.memFlipped.includes(idx)) return;
+  if (state.memMatched.includes(state.memCards[idx].id)) return;
+
+  const el = document.getElementById(`memCard_${idx}`);
+  el.classList.add('flipped');
+  playFlip();
+  state.memFlipped.push(idx);
+
+  if (state.memFlipped.length === 2) {
+    state.memMoves++;
+    const movesEl = document.getElementById('memMoves');
+    if (movesEl) movesEl.textContent = state.memMoves;
+
+    if (state.memMoves > 40) {
+      clearInterval(state.memTimerInterval);
+      failAndReturn('Memory Game Failed: You exceeded 40 moves.');
+      return;
+    }
+
+    state.memLocked = true;
+    const [i1, i2] = state.memFlipped;
+    const c1 = state.memCards[i1];
+    const c2 = state.memCards[i2];
+
+    if (c1.pairId === c2.pairId && c1.type !== c2.type) {
+      // Match!
+      state.memMatched.push(c1.id, c2.id);
+      state.memPairs++;
+      state.memScore++;
+
+      document.getElementById(`memCard_${i1}`).classList.add('matched');
+      document.getElementById(`memCard_${i2}`).classList.add('matched');
+
+      const pairEl = document.getElementById('memPairsDisp');
+      if (pairEl) pairEl.textContent = state.memPairs;
+
+      playMatch();
+      const treeStage = Math.min(6 + Math.floor(state.memPairs / 4), 7);
+      if (treeStage > state.treeStage) updateTreeDisplay(treeStage);
+
+      state.memFlipped = [];
+      state.memLocked = false;
+
+      if (state.memPairs === 8) {
+        clearInterval(state.memTimerInterval);
+        state.memTime = Math.floor((Date.now() - state.memStartTime) / 1000);
+        setTimeout(endMemory, 600);
+      }
+    } else {
+      // No match
+      setTimeout(() => {
+        document.getElementById(`memCard_${i1}`) && document.getElementById(`memCard_${i1}`).classList.remove('flipped');
+        document.getElementById(`memCard_${i2}`) && document.getElementById(`memCard_${i2}`).classList.remove('flipped');
+        state.memFlipped = [];
+        state.memLocked = false;
+      }, 1000);
+    }
+
+    updateHeader();
+  }
+}
+
+function endMemory() {
+  clearInterval(state.memTimerInterval);
+  if (state.treeStage < 7) updateTreeDisplay(7);
+  playSectionComplete();
+  setTimeout(() => {
+    launchConfetti();
+    playAchievementSound();
+  }, 500);
+
+  state.completionDate = new Date().toLocaleDateString();
+  state.completionTime = new Date().toLocaleTimeString();
+
+  const wrap = document.getElementById('sectionWrap');
+  const mins = Math.floor(state.memTime / 60);
+  const secs = state.memTime % 60;
+  wrap.innerHTML = `
+    <div class="section-complete">
+      <div class="big-icon floating">🏆</div>
+      <h2>Memory Game Complete!</h2>
+      <p>Pairs Found: ${state.memPairs}/8</p>
+      <p>Moves Used: ${state.memMoves}</p>
+      <p>Time Taken: ${mins}:${secs.toString().padStart(2,'0')}</p>
+      <p style="color:var(--gold);margin-top:12px;font-size:1.1rem;font-weight:700;">🌳 Your tree is fully grown!</p>
+      <button class="btn-primary" style="max-width:300px;margin:20px auto;display:block;" onclick="showResultScreen()">📊 View Final Results</button>
+    </div>
+  `;
+}
+
+function updateTreeProgress(section) {
+  // Called when sections start, ensures tree is at appropriate stage
+}
+
+// ===================== RESULTS =====================
+function showResultScreen() {
+  showScreen('resultScreen');
+  document.getElementById('notesBtn').style.display = 'none';
+
+  const total = 10 + 5 + 8 + 8;
+  const earned = state.mcqScore + state.tfScore + state.matchScore + state.memScore;
+  const pct = Math.round((earned / total) * 100);
+  const mins = Math.floor(state.memTime / 60);
+  const secs = state.memTime % 60;
+
+  let rating = '';
+  if (pct >= 90) rating = '🌟 Outstanding!';
+  else if (pct >= 80) rating = '⭐ Excellent!';
+  else if (pct >= 70) rating = '👍 Good Job!';
+  else if (pct >= 60) rating = '📚 Keep Learning!';
+  else rating = '💪 Keep Practicing!';
+
+  document.getElementById('resultGrid').innerHTML = `
+    <div class="score-item"><div class="label">Student</div><div class="value" style="font-size:1rem">${state.studentName}</div></div>
+    <div class="score-item"><div class="label">Teacher</div><div class="value" style="font-size:1rem">${state.teacherName}</div></div>
+    <div class="score-item"><div class="label">School</div><div class="value" style="font-size:1rem">${state.schoolName}</div></div>
+    <div class="score-item"><div class="label">Final Score</div><div class="value">${earned}/${total}</div></div>
+    <div class="score-item"><div class="label">Percentage</div><div class="value">${pct}%</div></div>
+    <div class="score-item"><div class="label">Performance</div><div class="value" style="font-size:1rem">${rating}</div></div>
+    <div class="score-item"><div class="label">MCQ Score</div><div class="value">${state.mcqScore}/10</div></div>
+    <div class="score-item"><div class="label">True/False Score</div><div class="value">${state.tfScore}/5</div></div>
+    <div class="score-item"><div class="label">Matching Score</div><div class="value">${state.matchScore}/8</div></div>
+    <div class="score-item"><div class="label">Memory Game Score</div><div class="value">${state.memScore}/8</div></div>
+    <div class="score-item"><div class="label">Memory Moves Used</div><div class="value">${state.memMoves}</div></div>
+    <div class="score-item"><div class="label">Memory Time</div><div class="value">${mins}:${secs.toString().padStart(2,'0')}</div></div>
+    <div class="score-item"><div class="label">Completion Date</div><div class="value" style="font-size:0.9rem">${state.completionDate}</div></div>
+    <div class="score-item"><div class="label">Completion Time</div><div class="value" style="font-size:0.9rem">${state.completionTime}</div></div>
+    <div class="score-item"><div class="label">🌳 Tree Status</div><div class="value" style="font-size:0.9rem">Fully Grown! 🎉</div></div>
+    <div class="score-item"><div class="label">📖 Notes Referenced</div><div class="value">${state.notesOpened} times</div></div>
+  `;
+
+  launchConfetti();
+  playCertSound();
+}
+
+function showResult() {
+  showResultScreen();
+}
+
+// ===================== CERTIFICATE =====================
+function showCertificate() {
+  showScreen('certScreen');
+  document.getElementById('notesBtn').style.display = 'none';
+
+  const total = 10 + 5 + 8 + 8;
+  const earned = state.mcqScore + state.tfScore + state.matchScore + state.memScore;
+  const pct = Math.round((earned / total) * 100);
+
+  document.getElementById('certName').textContent = state.studentName;
+  document.getElementById('certTeacher').textContent = state.teacherName;
+  document.getElementById('certSchool').textContent = state.schoolName;
+
+  document.getElementById('certBody').innerHTML = `
+    has successfully completed the<br>
+    <strong>Ocean Currents Explorer</strong> educational game,<br>
+    demonstrating knowledge of Surface Currents and Density Currents<br>
+    through MCQ, True/False, Matching, and Memory Matching activities.
+  `;
+
+  document.getElementById('certDetails').innerHTML = `
+    <div class="cert-detail-item"><div class="clabel">Final Score</div><div class="cvalue">${earned}/${total}</div></div>
+    <div class="cert-detail-item"><div class="clabel">Percentage</div><div class="cvalue">${pct}%</div></div>
+    <div class="cert-detail-item"><div class="clabel">Completion Date</div><div class="cvalue">${state.completionDate}</div></div>
+    <div class="cert-detail-item"><div class="clabel">Completion Time</div><div class="cvalue">${state.completionTime}</div></div>
+    <div class="cert-detail-item"><div class="clabel">MCQ</div><div class="cvalue">${state.mcqScore}/10</div></div>
+    <div class="cert-detail-item"><div class="clabel">True/False</div><div class="cvalue">${state.tfScore}/5</div></div>
+    <div class="cert-detail-item"><div class="clabel">Matching</div><div class="cvalue">${state.matchScore}/8</div></div>
+    <div class="cert-detail-item"><div class="clabel">Memory Game</div><div class="cvalue">${state.memScore}/8</div></div>
+  `;
+
+  launchConfetti();
+  playCertSound();
+}
+
+function printCert() {
+  window.print();
+}
+
+function pdfCert() {
+  window.print();
+}
+
+// ===================== INIT =====================
+window.onload = function() {
+  loadSavedData();
+
+  // Prefill reg if data exists
+  if (state.studentName) {
+    document.getElementById('regName').value = state.studentName;
+    document.getElementById('regTeacher').value = state.teacherName;
+    document.getElementById('regSchool').value = state.schoolName;
+    checkReg();
+    // Show start screen directly
+    showStartScreen(false);
+  }
+
+  // Initialize tree dots placeholder
+  const dots = document.getElementById('stageDots');
+  if (dots) {
+    for (let i = 0; i < 8; i++) {
+      const d = document.createElement('div');
+      d.className = 'stage-dot' + (i === 0 ? ' active' : '');
+      dots.appendChild(d);
+    }
+  }
+};
+
+// Header clock
+setInterval(() => {
+  const d = document.getElementById('hDate');
+  const t = document.getElementById('hTime');
+  if (d) d.textContent = new Date().toLocaleDateString();
+  if (t) t.textContent = new Date().toLocaleTimeString();
+}, 1000);
+</script>
+</body>
+</html>
